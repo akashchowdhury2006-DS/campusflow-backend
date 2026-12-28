@@ -60,6 +60,10 @@ export async function buildApp(prisma = new PrismaClient()) {
     }
   };
 
+  app.get("/", async (_req, reply) => {
+    return reply.redirect("/docs");
+  });
+
   app.get("/health", async () => ({ status: "ok" }));
 
   app.post("/api/v1/auth/register", async (req, reply) => {
