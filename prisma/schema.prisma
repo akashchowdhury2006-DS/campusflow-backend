@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ClubRole {
+  OWNER
+  ORGANIZER
+  VOLUNTEER
+}
+
+enum EventCategory {
+  WORKSHOP
+  HACKATHON
+  TALK
+  COMPETITION
+  MEETUP
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  WAITLISTED
+  CANCELLED
+  CHECKED_IN
+}
+
+model User {
+  id            String           @id @default(uuid())
+  email         String           @unique
+  regNumber     String           @unique
+  fullName      String
+  branch        String
+  yearOfStudy   Int
+  passwordHash  String
+  createdAt     DateTime         @default(now())
+  memberships   ClubMembership[]
+  bookmarks     Bookmark[]
+  registrations Registration[]
+}
+
+model Club {
+  id          String           @id @default(uuid())
+  slug        String           @unique
+  name        String
+  description String
+  createdAt   DateTime         @default(now())
+  memberships ClubMembership[]
+  events      Event[]
+}
+
+model ClubMembership {
+  id        String   @id @default(uuid())
+  userId    String
+  clubId    String
+  role      ClubRole
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  club      Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  @@unique([userId, clubId])
+}
+
+model Event {
+  id                String         @id @default(uuid())
+  clubId            String
+  createdById       String
+  title             String
+  description       String
+  category          EventCategory
+  tags              String[]
+  venue             String
+  startsAt          DateTime
+  endsAt            DateTime
+  registrationOpens DateTime
+  registrationClose DateTime
+  capacity          Int
+  confirmedCount    Int            @default(0)
+  status            EventStatus    @default(DRAFT)
+  publishedAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  club              Club           @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  bookmarks         Bookmark[]
+  registrations     Registration[]
+  @@index([status, category, startsAt])
+  @@index([clubId, status])
+}
+
+model Bookmark {
+  userId    String
+  eventId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  @@id([userId, eventId])
+}
+
+model Registration {
+  id           String             @id @default(uuid())
+  eventId      String
+  userId       String
+  status       RegistrationStatus
+  ticketCode   String             @unique
+  checkedInAt  DateTime?
+  registeredAt DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  event        Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([eventId, userId])
+  @@index([eventId, status, registeredAt])
+}
