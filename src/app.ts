@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import cors from "@fastify/cors";
 import jwt from "@fastify/jwt";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
@@ -21,6 +22,9 @@ export async function buildApp(prisma = new PrismaClient()) {
   const app = Fastify({ logger: false });
   const domain = process.env.ALLOWED_EMAIL_DOMAIN || "vitstudent.ac.in";
 
+  await app.register(cors, {
+    origin: true,
+  });
   await app.register(jwt, {
     secret: process.env.JWT_ACCESS_SECRET || "dev-secret",
   });
