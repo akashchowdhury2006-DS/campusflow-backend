@@ -34,3 +34,5 @@ Copy `.env.example` to `.env`:
 - Swagger UI: https://onrender.com/docs
 - Health Check: https://onrender.com/health
 - Note: Hosted on Render Free tier (spins down after inactivity and takes ~50 seconds to wake).
+ 
+Live API: https://onrender.com 
