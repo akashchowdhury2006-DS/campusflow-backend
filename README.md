@@ -28,3 +28,9 @@ Copy `.env.example` to `.env`:
 
 ## Run Tests
 `npx vitest run`
+
+## Live Deployment
+- Base URL: https://onrender.com
+- Swagger UI: https://onrender.com/docs
+- Health Check: https://onrender.com/health
+- Note: Hosted on Render Free tier (spins down after inactivity and takes ~50 seconds to wake).
